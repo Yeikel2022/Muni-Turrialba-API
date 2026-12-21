@@ -250,13 +250,49 @@ namespace MuniTurrialbaAPI.Repositories
             {
                 try
                 {
+                    //Se crean la variables para manejar la contraseña:
+                    string nuevaContraseñaEncriptada;
+                    string? contraseñaDesencriptada;
+
                     /* Aqui lo que se esta haciendo es tener el ID del usuario(a) -
                      * para poder continuar con la actualización. */
                     int idUsuario = resultado_usuario_actualizar;
 
+                    try
+                    {
+                        /* Aqui lo que se esta haciendo es enviar la nueva contraseña para poder -
+                         * desencriptarla. Ahora, si resulta que no esta encriptada, eso quiere -
+                         * decir que el usuario(a) cambio la contraseña actual y esta misma no -
+                         * se encuentra encriptada, por lo que entonces se manda un nulo como -
+                         * respuesta para que así el sistema pueda saber que esa nueva contraseña -
+                         * necesita estar encriptada respectivamente. */
+                        contraseñaDesencriptada = DesencriptarContraseña(usuarioDto.Contraseña);
+
+                    } catch (Exception e)
+                    {
+                        contraseñaDesencriptada = null;
+                    }
+
+
                     /* Aqui lo que se esta haciendo es enviar la nueva contraseña para poder -
-                     * encriptarla y mantener la seguridad del usuario(a) respectivamente. */
-                    string nuevaContraseñaEncriptada = EncriptarContraseña(usuarioDto.Contraseña);
+                     * encriptarla y mantener la seguridad del usuario(a) respectivamente. 
+                     *
+                     * Ahora, esta validación se hace para evitar que la contraseña del usuario(a) -
+                     * no llegue dar un error a la hora de ser utilizada en el inicio de sesión, -
+                     * esto por intentar encriptar una contraseña que ya estaba encriptada desde -
+                     * de antes. 
+                     * 
+                     * Por tal razón, es que se coloco esta validación para saber si el usuario(a) -
+                     * esta o no manteniendo su contraseña actual. De forma que se pueda evitar esa -
+                     * situación respectivamente. */
+                    if (contraseñaDesencriptada != null)
+                    {
+                        nuevaContraseñaEncriptada = EncriptarContraseña(contraseñaDesencriptada);
+                    }
+                    else
+                    {
+                        nuevaContraseñaEncriptada = EncriptarContraseña(usuarioDto.Contraseña);
+                    }
 
                     //Para ejecutar el procedimiento almacenado.
                     var resultadoActualizacion = await conexionBD.ExecuteAsync("PROCED_Actualizar_Usuario",
@@ -690,12 +726,12 @@ namespace MuniTurrialbaAPI.Repositories
                     string contraseñaOrginario = "ijqa pciw sxbm ilaq";
 
                     string tituloCorreo = "Código de recuperación de cuenta.";
-                    string mensajeCorreo = "<div>" + "<img src=\"https://www.muniturrialba.go.cr/images/speasyimagegallery/albums/1/images/turri15.jpg\" width=\"1920\" height=\"2080\">" + "</div>" +
+                    string mensajeCorreo = "<div>" + "<img src=\"https://www.muniturrialba.go.cr/images/2026/07/05/turrialba3.jpg\" width =\"1920\" height=\"2080\">" + "</div>" +
                        "<h3>" + "<p text-align: justify>" + "¡Hola! <br> Gracias por mandar tu solicitud de restablecimiento de contraseña. <br>" +
                        "</p>" + "</h3>" + "<body>" + "<p text-align: justify>" + "Aqui te proporcionamos un código de restablecimiento para que puedas ingresar a la aplicación y recuperar tu cuenta. <br>" +
                        "</p>" + "<p text-align: justify>" + "<b>Advertencia: <u>Este código es de uso confidencial</u></b>, no compartas este código con ningún otro por ningún mótivo. <br>" + "</p>" +
                        "<p text-align: justify>" + "Aqui tienes tu código: " + CodigoRestablecimiento + "</p>" + "<p text-align: justify>" + "Muchas gracias por usar nuestros servicios. <br> MuniTurrialba.<br>" + "</p>" +
-                       "<img src=\"https://www.muniturrialba.go.cr/images/speasyimagegallery/albums/1/images/turri7.jpg\" width=\"2000\" height=\"100\">" + "</body>";
+                       "<img src=\"https://www.muniturrialba.go.cr/images/Palmeras.jpg\" width=\"2000\" height=\"100\">" + "</body>";
 
 
                     /* Aqui lo que se hace es crear el mensaje para el correo -
@@ -1621,52 +1657,103 @@ namespace MuniTurrialbaAPI.Repositories
 
         private static string EncriptarContraseña(string contraseñaParametrizada)
         {
-            //Primera parte de la encriptación:
+            // |======================| Primera parte de la encriptación |======================|
+
+            /* Aqui lo que se esta haciendo es usar el SHA para poder encriptar la llave que -
+             * se habia definido, esto en un rango de 256 bits. Luego de eso, en dicha llave -
+             * se codifica para poder obtener sus bytes y así encritar dicha llave. */
             using var sha256 = SHA256.Create();
-            
-            byte[] llaveMaestra = Encoding.UTF8.GetBytes(",f4_Rj.BvNWi:LXt##{!gZyH}Vn170RX"); //Tiene que ser 32 caracteres.            
+
+            /* NOTA IMPORTANTE: La llave maestra debe de ser de 32 caracteres. Ya que si no cumple -
+             * esto como por ejemplo poner una llave de 33 o 64 caracteres, este simplemente no -
+             * funcionaria. Además, se tiene que tener cuidado con la llave ya que si se pierde -
+             * entonces no se podria desencriptar la información. */
+            byte[] llaveMaestra = Encoding.UTF8.GetBytes(",f4_Rj.BvNWi:LXt##{!gZyH}Vn170RX");            
             byte[] llaveCodificada = sha256.ComputeHash(llaveMaestra);
 
+            /* Aqui lo que se esta haciendo es crear un objeto relacionado al estandar: AES, un -
+             * estandar que esta siendo usado en la actualidad. Además, con ese objeto creado lo -
+             * lo que se haria seria pasar la llave y el vector de inicialización respectivamente.
+             *
+             * NOTA IMPORTANTE: Como tal, el vector de inicialización (O IV abreviadamente) sirve -
+             * para generar un arreglo de 16 bytes aleatoriamente que formaria parte del cuerpo -
+             * de la encriptación, lo que permite evitar que hackers de sombrero negro u otras -
+             * entidades puedan detectar su patrón respectivamente. Osea, coloca la información -
+             * en dos valores distintos (y de forma aleatoria) para así evitar su detección. */
             using Aes estandarAvanzadoEncriptacion = Aes.Create();
             estandarAvanzadoEncriptacion.Key = llaveCodificada;
             estandarAvanzadoEncriptacion.GenerateIV();
 
 
-            //Segunda parte de la encriptación:
+            // |======================| Segunda parte de la encriptación |======================|
+
+            /* Aqui lo que se esta haciendo es usar flujos (o Stream en inglés) para poder transformar -
+             * la información que vallamos a pasar, en este caso lo que se esta haciendo es colocar el -
+             * vector de inicialización al puro principicio del fujo, el cual es uno de memoria, para -
+             * que de este modo sea mucho más facil de quitar cuando se este desencriptando la información. */
             using MemoryStream memoriaParaEncriptar = new MemoryStream();
             memoriaParaEncriptar.Write(estandarAvanzadoEncriptacion.IV, 0,
                 estandarAvanzadoEncriptacion.IV.Length);
 
-
+            /* Una vez hecho lo anterior, aqui lo que se haria es simplemente crear tanto el encriptador -
+             * (el cual es por medio del AES que esta en la variable: estandarAvanzadoEncriptacion) como -
+             * del flujo de cryptografía. En donde este ultimo se le asignara primero el flujo de memoria -
+             * que se creo con anteriordad, luego el propio encriptador para poder encriptar la información -
+             * que se desea y por ultimo el tipo de modo que se utilizaria para realizar la encriptación, que -
+             * en este caso es la de escritura respectivamente. */
             ICryptoTransform encriptador = estandarAvanzadoEncriptacion.CreateEncryptor();
             using CryptoStream manejarEncriptacion = new CryptoStream(memoriaParaEncriptar, 
                 encriptador, CryptoStreamMode.Write);
 
-
+            /* Aqui lo que se esta haciendo es guardar los bytes de la información que se quiere encriptar, -
+             * y luego decirle al flujo de cryptografía el cual se llama: manejarEncriptacion, que escriba -
+             * todos los bytes de esa información desde la posición 0 y luego que finalice y limpie el -
+             * proceso de encriptación respectivamente. */
             byte[] bytesContraseña = Encoding.UTF8.GetBytes(contraseñaParametrizada);
             manejarEncriptacion.Write(bytesContraseña, 0, bytesContraseña.Length);
             manejarEncriptacion.FlushFinalBlock();
 
 
-            //Tercera parte de la encriptación:
+            // |======================| Tercera parte de la encriptación |======================|
+
+            /* Aqui lo que se esta haciendo es tomar el flujo de memoria (el cual ya contiene todo -
+             * lo que se necesita para encriptar la información) y transformarlo en un arreglo de -
+             * base 64, evitando así que se pueda perder o corromper dicha información. */
             return Convert.ToBase64String(memoriaParaEncriptar.ToArray());
         }
 
         private static string DesencriptarContraseña(string contraseñaEncriptadaParametrizada)
         {
-            //Primera parte de la encriptación:
+            // |======================| Primera parte de la desencriptación |======================|
+
+            /* Aqui lo que esta haciendo es hacer el mismo proceso que se hizo en la primera parte de -
+             * la encriptación, solo que aqui también se esta desencriptando la contraseña, el cual fue -
+             * la información que se suministro para encriptarla respectivamente. */
             using var sha256 = SHA256.Create();
 
             byte[] llaveMaestra = Encoding.UTF8.GetBytes(",f4_Rj.BvNWi:LXt##{!gZyH}Vn170RX");
             byte[] llaveCodificada = sha256.ComputeHash(llaveMaestra);
             byte[] bytesCifrados = Convert.FromBase64String(contraseñaEncriptadaParametrizada);
 
-
+            /* Aqui lo que se esta haciendo es validar los bytes de la contraseña que se habia encriptado, -
+             * si resulta que su tamaño total es menor a 16, quiere decir que no tiene el vector de -
+             * inicialización que se habia colocado al principio, por lo que entonces se mandaria un -
+             * mensaje de error indicando que hubo precisamente error durante la desencriptación -
+             * respectivamente. */
             if(bytesCifrados.Length < 16)
             {
                 throw new ArgumentException("Error durante la desencriptación.");
             }
 
+            /* Aqui lo que se esta haciendo es configurar nuevamente el AES para poder desencriptar -
+             * la información, solo que aqui el vector de inicialización no se pone aleatoriamente -
+             * ya que se copiaria de los mismos bytes de la información que habiamos encriptado. -
+             * Además porque así se podria llegar más facilmente a la información que se encuentra -
+             * encriptada respectivamente. 
+             *
+             * NOTA IMPORTANTE: En el estandar avanzado de encriptación (o AES abreviadamente), se -
+             * explica que el vector de inicialización siempre va a tener 16 bytes, de ahi el porque -
+             * se pone tanto en la inicialización del arreglo como de la validación de atrás. */
             using Aes estandarAvanzadoEncriptacion = Aes.Create();
             estandarAvanzadoEncriptacion.Key = llaveCodificada;
             
@@ -1674,19 +1761,41 @@ namespace MuniTurrialbaAPI.Repositories
             Array.Copy(bytesCifrados, 0, vectorInicializacion, 0, 16);
             estandarAvanzadoEncriptacion.IV = vectorInicializacion;
 
+            /* Aqui lo que se esta haciendo es usar el AES para crear el metódo que sirve para -
+             * desencriptar la información. Además, al hacer esto ya se estaria usando la llave -
+             * y el vector de inicialización respectivamente. */
             ICryptoTransform desencriptador = estandarAvanzadoEncriptacion.CreateDecryptor();
 
 
-            //Segunda parte de la encriptación:
+            // |======================| Segunda parte de la desencriptación |======================|
+
+            /* Aqui lo que se esta haciendo es crear 3 flujos distintos, y el primero de ellos esta -
+             * enfocado hacia la memoria, el cual utilizaria los bytes cifrados de la contraseña para -
+             * poder llegar a la información que se desea desencriptar, esto gracias a que se indico que -
+             * dicho proceso tiene que ser después de 16 bytes, ya que el vector de inicialización se -
+             * encuentra al puro principio. Además de asegurar que dicha información no se termine de -
+             * desbordar, esto gracias a restar el tamaño real de los bytes cifrados por 16 respectivamente. 
+             *
+             *
+             * Luego de eso, el segundo flujo se enfocaria nuevamente en la criptografía, nada más -
+             * que aquí se utiliza a la inversa, ya que se coloca el flujo de memoria que se creo -
+             * junto con el desencriptador que se hizo anteriormente, de forma que así se pueda -
+             * utilizar para poder leer toda la información que se encuentra encriptada. Eso si, -
+             * también es importante indicar que su modo de criptografia seria de tipo lectura, -
+             * sin eso, prácticamente no se podria hacer nada. 
+             *
+             *
+             * Y para finalizar, el tercer flujo se enfocaria a leer precisamente ese segundo -
+             * flujo, de forma que así se pueda leer y obtener toda la información para que se -
+             * pueda devolver respectivamente. De ahi el porque es tan importante configurar de -
+             * buena manera los anteriores flujos. */
             using MemoryStream memoriaParaDesencriptar = new MemoryStream(bytesCifrados, 16, bytesCifrados.Length - 16);
             using CryptoStream manejarDesencriptacion = new CryptoStream(memoriaParaDesencriptar, desencriptador, CryptoStreamMode.Read);
             using StreamReader leerDesencriptacion = new StreamReader(manejarDesencriptacion);
 
             string contraseñaDesencriptada = leerDesencriptacion.ReadToEnd();
 
-            //Tercera parte de la encriptación:
             return contraseñaDesencriptada;
-
         }
 
 

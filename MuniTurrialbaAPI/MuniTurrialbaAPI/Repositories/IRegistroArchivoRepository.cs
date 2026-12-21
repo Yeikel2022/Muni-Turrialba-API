@@ -18,8 +18,8 @@ namespace MuniTurrialbaAPI.Repositories
         Task<bool?> CompartirRegistrosArchivos(RegistroArchivoCreateDto archivoDto, int idEmpleadoParametrizado);
 
 
-        Task<IEnumerable<RegistroArchivoEntitie>?> ObtenerRegistrosArchivos();
-        Task<IEnumerable<RegistroArchivoEntitie>?> ObtenerRegistrosArchivosCompartidos(int idEmpleadoParametrizado);
+        Task<IEnumerable<RegistroArchivoEntitie>?> ObtenerRegistrosArchivos(string correoElectronicoParametrizado);
+        Task<IEnumerable<RegistroArchivoEntitie>?> ObtenerRegistrosArchivosCompartidos(int idEmpleadoParametrizado, string correoElectronicoParametrizado);
 
 
         bool? VerificarRegistrosArchivo_ParaActualizar(int idEmpleadoParametrizado, string fechaSubidaParametrizada);

@@ -7,6 +7,8 @@
         public DateTime Fecha_Inicio_Sesion { get; set; }
         public TimeOnly Hora { get; set; }
         public DateTime Ultima_Conexion { get; set; }
+        public string Token_Acceso { get; set; }
+        public string Token_Refrescado { get; set; }
         public int Id_Usuario { get; set; }
     }
 }

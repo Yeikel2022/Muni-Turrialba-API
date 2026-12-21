@@ -21,6 +21,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -34,7 +39,7 @@
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
     "Method": "\u003CMain\u003Eb__0_22",
-    "RelativePath": "api/actualizarcontrase\u00F1a",
+    "RelativePath": "api/actualizarContrase\u00F1a",
     "HttpMethod": "PUT",
     "IsController": false,
     "Order": 0,
@@ -75,6 +80,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -112,6 +122,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -144,6 +159,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -176,6 +196,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -208,6 +233,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -240,6 +270,38 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
+    "Method": "\u003CMain\u003Eb__0_33",
+    "RelativePath": "api/actualizarToken",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "tokenAcceso",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -264,36 +326,24 @@
         "IsRequired": true
       },
       {
+        "Name": "cedula",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "correoElectronico",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
       },
       {
-        "Name": "cedula",
+        "Name": "tokenRefrescado",
         "Type": "System.String",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "System.Void",
-        "MediaTypes": [],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_10",
-    "RelativePath": "api/archivos",
-    "HttpMethod": "GET",
-    "IsController": false,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "tokenAcceso",
-        "Type": "System.String",
-        "IsRequired": true
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -316,6 +366,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -343,6 +398,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -370,6 +430,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -402,6 +467,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -429,6 +499,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -461,6 +536,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -493,6 +573,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -520,6 +605,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -532,7 +622,7 @@
   },
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_37",
+    "Method": "\u003CMain\u003Eb__0_38",
     "RelativePath": "api/eliminarArchivo",
     "HttpMethod": "DELETE",
     "IsController": false,
@@ -552,6 +642,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -564,7 +659,7 @@
   },
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_34",
+    "Method": "\u003CMain\u003Eb__0_35",
     "RelativePath": "api/eliminarEmpleado",
     "HttpMethod": "DELETE",
     "IsController": false,
@@ -579,6 +674,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -591,7 +691,7 @@
   },
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_33",
+    "Method": "\u003CMain\u003Eb__0_34",
     "RelativePath": "api/eliminarFAQ",
     "HttpMethod": "DELETE",
     "IsController": false,
@@ -606,6 +706,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -618,7 +723,7 @@
   },
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_35",
+    "Method": "\u003CMain\u003Eb__0_36",
     "RelativePath": "api/eliminarPermisosTiempo",
     "HttpMethod": "DELETE",
     "IsController": false,
@@ -633,6 +738,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -645,7 +755,7 @@
   },
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_36",
+    "Method": "\u003CMain\u003Eb__0_37",
     "RelativePath": "api/eliminarSalarios",
     "HttpMethod": "DELETE",
     "IsController": false,
@@ -660,28 +770,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
+      },
       {
-        "Type": "System.Void",
-        "MediaTypes": [],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_3",
-    "RelativePath": "api/empleados",
-    "HttpMethod": "GET",
-    "IsController": false,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "tokenAcceso",
+        "Name": "tokenRefrescado",
         "Type": "System.String",
-        "IsRequired": true
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -695,7 +788,7 @@
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
     "Method": "\u003CMain\u003Eb__0_17",
-    "RelativePath": "api/enviarcorreo/{correo:required}",
+    "RelativePath": "api/enviarCorreo/{correo:required}",
     "HttpMethod": "POST",
     "IsController": false,
     "Order": 0,
@@ -717,7 +810,7 @@
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
     "Method": "\u003CMain\u003Eb__0_12",
-    "RelativePath": "api/iniciarsesion",
+    "RelativePath": "api/iniciarSesion",
     "HttpMethod": "POST",
     "IsController": false,
     "Order": 0,
@@ -725,6 +818,11 @@
       {
         "Name": "usuarioDto",
         "Type": "MuniTurrialbaAPI.Models.ExtensionUsuarioCreateDto",
+        "IsRequired": true
+      },
+      {
+        "Name": "respuestaOpcion",
+        "Type": "System.Boolean",
         "IsRequired": true
       }
     ],
@@ -738,16 +836,26 @@
   },
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_2",
-    "RelativePath": "api/iniciosSesion",
+    "Method": "\u003CMain\u003Eb__0_10",
+    "RelativePath": "api/obtenerArchivos",
     "HttpMethod": "GET",
     "IsController": false,
     "Order": 0,
     "Parameters": [
       {
+        "Name": "correoOriginario",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -775,6 +883,38 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
+    "Method": "\u003CMain\u003Eb__0_3",
+    "RelativePath": "api/obtenerEmpleados",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "tokenAcceso",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -797,6 +937,97 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
+    "Method": "\u003CMain\u003Eb__0_2",
+    "RelativePath": "api/obtenerIniciosSesion",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "tokenAcceso",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
+    "Method": "\u003CMain\u003Eb__0_4",
+    "RelativePath": "api/obtenerPermisos/{correo:required}",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "correo",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "tokenAcceso",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
+    "Method": "\u003CMain\u003Eb__0_5",
+    "RelativePath": "api/obtenerPermisosTiempo",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "tokenAcceso",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -834,6 +1065,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -846,8 +1082,35 @@
   },
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_4",
-    "RelativePath": "api/permisos/{correo:required}",
+    "Method": "\u003CMain\u003Eb__0_6",
+    "RelativePath": "api/obtenerSalarios",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "tokenAcceso",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "tokenRefrescado",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
+    "Method": "\u003CMain\u003Eb__0_8",
+    "RelativePath": "api/obtenerUsuario/{correo:required}",
     "HttpMethod": "GET",
     "IsController": false,
     "Order": 0,
@@ -861,28 +1124,11 @@
         "Name": "tokenAcceso",
         "Type": "System.String",
         "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
+      },
       {
-        "Type": "System.Void",
-        "MediaTypes": [],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_5",
-    "RelativePath": "api/permisosTiempo",
-    "HttpMethod": "GET",
-    "IsController": false,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "tokenAcceso",
+        "Name": "tokenRefrescado",
         "Type": "System.String",
-        "IsRequired": true
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -917,57 +1163,8 @@
   },
   {
     "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_6",
-    "RelativePath": "api/salarios",
-    "HttpMethod": "GET",
-    "IsController": false,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "tokenAcceso",
-        "Type": "System.String",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "System.Void",
-        "MediaTypes": [],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
-    "Method": "\u003CMain\u003Eb__0_8",
-    "RelativePath": "api/usuario/{correo:required}",
-    "HttpMethod": "GET",
-    "IsController": false,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "correo",
-        "Type": "System.String",
-        "IsRequired": true
-      },
-      {
-        "Name": "tokenAcceso",
-        "Type": "System.String",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "System.Void",
-        "MediaTypes": [],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "MuniTurrialbaAPI.Program\u002B\u003C\u003Ec",
     "Method": "\u003CMain\u003Eb__0_18",
-    "RelativePath": "api/validarcodigo/{codigo:required}",
+    "RelativePath": "api/validarCodigo/{codigo:required}",
     "HttpMethod": "POST",
     "IsController": false,
     "Order": 0,

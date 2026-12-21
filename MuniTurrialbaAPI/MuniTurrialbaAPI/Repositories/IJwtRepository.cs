@@ -1,4 +1,6 @@
-﻿using System.Security.Claims;
+﻿using MuniTurrialbaAPI.Entities;
+using MuniTurrialbaAPI.Models;
+using System.Security.Claims;
 
 namespace MuniTurrialbaAPI.Repositories
 {
@@ -10,18 +12,11 @@ namespace MuniTurrialbaAPI.Repositories
 
         /* NOTA: Se le coloco el: " ? " en ciertos métodos para que cuando se usen -
          * puedan aceptar valores nulos. */
-        string? crearTokenJWT(IEnumerable<Claim> claimsDelToken);
-        
+        JwtRefreshCreateDto? crearTokenJWT(IEnumerable<Claim> claimsDelToken, bool respuestaOpcionParametrizado);
+        Task<bool?> ActualizarTokenJWT(JwtRefreshCreateDto tokenParametrizado, DateTime ultimaConexionParametrizada);
+        Task<ClaimsPrincipal?> validarTokenJWT(JwtRefreshCreateDto tokensParametrizados);
 
-        ClaimsPrincipal? validarTokenJWT(string tokenUsuario);
-        
 
-        string refrescarTokenJWT();
-        
-        /* NOTA: 
-         *  Como tal, falta por hacer el eliminar y refrescar el token -
-         *  del usuario, entonces, cuando se tenga el chance, realizar -
-         *  dicha actualización. */
-        
+        Task<ExtensionInicioSesionEntitie?>? ObtenerUltimaConexion_PorTokenUsuario(JwtRefreshCreateDto tokenParametrizado);
     }
 }
