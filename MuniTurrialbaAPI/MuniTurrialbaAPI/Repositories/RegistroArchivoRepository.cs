@@ -584,7 +584,7 @@ namespace MuniTurrialbaAPI.Repositories
 
         /* Estos métodos sirven para obtener a los registros de archivos que están dentro -
          * de la base de datos. */
-        public async Task<IEnumerable<RegistroArchivoEntitie>?> ObtenerRegistrosArchivos()
+        public async Task<IEnumerable<RegistroArchivoEntitie>?> ObtenerRegistrosArchivos(string correoElectronicoParametrizado)
         {
             //Crea la conexión hacia la BD.
             using var conexionBD = CreateConnection();
@@ -593,9 +593,13 @@ namespace MuniTurrialbaAPI.Repositories
             {
                 //Para ejecutar el procedimiento almacenado.
                 var archivos = await conexionBD.QueryAsync<RegistroArchivoEntitie>(
-                    //Procedimiento almacenado:
-                    "PROCED_ConsultarRegistroArchivos", commandType:
-                    System.Data.CommandType.StoredProcedure);
+                    "PROCED_ConsultarRegistroArchivos",
+                    //Se coloca los parametros:
+                    new
+                    {
+                        Correo_Electronico_Originario = correoElectronicoParametrizado
+                    }, 
+                    commandType: System.Data.CommandType.StoredProcedure);
 
 
                 /* Se cierra la conexión por temas de buenas prácticas y se devuelve todos -
@@ -636,7 +640,7 @@ namespace MuniTurrialbaAPI.Repositories
             }
         }
 
-        public async Task<IEnumerable<RegistroArchivoEntitie>?> ObtenerRegistrosArchivosCompartidos(int idEmpleadoParametrizado)
+        public async Task<IEnumerable<RegistroArchivoEntitie>?> ObtenerRegistrosArchivosCompartidos(int idEmpleadoParametrizado, string correoElectronicoParametrizado)
         {
             //Crea la conexión hacia la BD.
             using var conexionBD = CreateConnection();
@@ -649,37 +653,15 @@ namespace MuniTurrialbaAPI.Repositories
                     //Se coloca los parametros:
                     new
                     {
-                        Id_Empleado = idEmpleadoParametrizado
+                        Id_Empleado = idEmpleadoParametrizado,
+                        Correo_Electronico_Destinatario = correoElectronicoParametrizado
                     },
                     commandType: System.Data.CommandType.StoredProcedure);
 
 
-                /* Guarda los datos de los registros de archivos que trae el procedimiento -
-                 * almacenado. */
-                string? verDatos = archivos.ToString();
-
-
-                /* Si los registros de archivos que se obtuvieron desde la BD son iguales a -
-                 * nulo o si la cantidad que tienen es igual a cero, eso significa que no -
-                 * existen esos registros, por lo que en este caso se cierra la conexión -
-                 * de la base de datos y se envia un nulo como respuesta respectivamente. */
-                if (archivos?.ToString() == null || archivos.Count() == 0)
-                {
-                    //Para cerrar la conexión, esto por temas de buenas prácticas.
-                    conexionBD.Close();
-
-                    return null;
-                }
-
-
-                /* Comandos para poder ver el resultado en las variables en un debug:
-                 * Debug.WriteLine("Datos de los archivos: " + verDatos);
-                 * 
-                 * Debug.WriteLine("Para ver si la conexión sigue activa: " + conexionBD.State);
-                 * Debug.WriteLine("Para ver si la conexión se cerro: " + conexionBD.State);
-                 * Debug.WriteLine("Para ver si la conexión se cerro: " + conexionBD.State); */
-
-                //Para cerrar la conexión, esto por temas de buenas prácticas.
+                /* Se cierra la conexión por temas de buenas prácticas y se devuelve todos -
+                 * los registros de archivos que fueron compartidos hacia ese empleado(a) -
+                 * como respuesta.*/
                 conexionBD.Close();
 
                 return archivos;

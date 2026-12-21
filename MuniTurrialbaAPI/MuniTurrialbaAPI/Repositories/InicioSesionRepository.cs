@@ -79,6 +79,8 @@ namespace MuniTurrialbaAPI.Repositories
                             Fecha_Inicio_Sesion = sesionDto.Fecha_Inicio_Sesion,
                             Hora = hora_Parseado,
                             Ultima_Conexion = sesionDto.Ultima_Conexion,
+                            Token_Acceso = sesionDto.Token_Acceso,
+                            Token_Refrescado = sesionDto.Token_Refrescado,
                             Id_Usuario = idUsuarioParametrizado
                         },
                         commandType: System.Data.CommandType.StoredProcedure);

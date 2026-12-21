@@ -30,6 +30,7 @@ namespace MuniTurrialbaAPI
             builder.Services.AddSingleton<IInicioSesionRepository, InicioSesionRepository>();
             builder.Services.AddSingleton<IRegistroArchivoRepository, RegistroArchivoRepository>();
             builder.Services.AddSingleton<IHistoricoRepository, HistoricoRepository>();
+            builder.Services.AddSingleton<IJwtRepository, JwtRepository>();
 
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -48,7 +49,7 @@ namespace MuniTurrialbaAPI
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "MuniTurrialbaAPI", Version = "v1" });
 
                 /* Configuración para que el token generado con JWT, pueda ser usado en -
-                 * Swagger respectivamente: */ 
+                 * Swagger respectivamente: */
                 c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
                     Name = "Authorization",
@@ -131,8 +132,8 @@ namespace MuniTurrialbaAPI
             //                   |=============| GET |=============|
 
             //Ruta (tipo: GET) del API que sirve para traer todos los inicios de sesión que realizaron los usuarios(as):
-            app.MapGet("/api/iniciosSesion", async (IInicioSesionRepository sesionRepo,
-                string tokenAcceso, IJwtRepository jwtRepo) =>
+            app.MapGet("/api/obtenerIniciosSesion", async (string tokenAcceso, string? tokenRefrescado, 
+                IInicioSesionRepository sesionRepo, IJwtRepository jwtRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -140,10 +141,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -176,8 +181,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: GET) del API que sirve para traer todos los empleados(as):
-            app.MapGet("/api/empleados", async (IEmpleadoRepository empleadoRepo,
-                string tokenAcceso, IJwtRepository jwtRepo) =>
+            app.MapGet("/api/obtenerEmpleados", async (string tokenAcceso, string? tokenRefrescado, 
+                IEmpleadoRepository empleadoRepo, IJwtRepository jwtRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -185,10 +190,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -196,10 +205,10 @@ namespace MuniTurrialbaAPI
                  * y luego transformarlo en un formato entero.
                  * 
                  * Esto se hace porque se necesita validar si en el token de ese usuario(a), -
-                 * el rol es de un moderador o un administrador(a), y si no lo tiene, entonces -
-                 * no lo dejara pasar respectivamente. */
+                 * el rol es de un moderador, un administrador o un empleado(a), y si no lo -
+                 * tiene, entonces no lo dejara pasar respectivamente. */
                 int RolUsuario = int.Parse(respuestaValidarToken.FindFirst("rol")!.Value);
-                if (RolUsuario == 1 || RolUsuario == 2)
+                if (RolUsuario == 1 || RolUsuario == 2 || RolUsuario == 3)
                 {
                     /* Aquí lo que se hace es traer todos los registros sobre los empleados(as) -
                      * que están dentro de la base de datos. 
@@ -220,9 +229,9 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: GET) del API que sirve para traer todos los permisos de autorización:
-            app.MapGet("/api/permisos/{correo:required}", async (string correo, 
-                IPermisoRepository permisoRepo, IUsuarioRepository usuarioRepo,
-                string tokenAcceso, IJwtRepository jwtRepo) =>
+            app.MapGet("/api/obtenerPermisos/{correo:required}", async (string correo, string tokenAcceso, 
+                string? tokenRefrescado, IPermisoRepository permisoRepo, IUsuarioRepository usuarioRepo, 
+                IJwtRepository jwtRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -230,10 +239,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -296,8 +309,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: GET) del API que sirve para traer todos los permisos de tiempo:
-            app.MapGet("/api/permisosTiempo", async (IPermisoTiempoRepository tiempoRepo,
-                string tokenAcceso, IJwtRepository jwtRepo) =>
+            app.MapGet("/api/obtenerPermisosTiempo", async (string tokenAcceso, string? tokenRefrescado, 
+                IPermisoTiempoRepository tiempoRepo, IJwtRepository jwtRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -305,10 +318,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -341,8 +358,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: GET) del API que sirve para traer todos los salarios:
-            app.MapGet("/api/salarios", async (ISalarioRepository salarioRepo, string tokenAcceso, 
-                IJwtRepository jwtRepo) =>
+            app.MapGet("/api/obtenerSalarios", async (string tokenAcceso, string? tokenRefrescado, 
+                ISalarioRepository salarioRepo, IJwtRepository jwtRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -350,10 +367,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -386,8 +407,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: GET) del API que sirve para traer todas las preguntas y respuestas:
-            app.MapGet("/api/obtenerFAQs", async (IFAQRepository preguntasYrespuestasRepo,
-                string tokenAcceso, IJwtRepository jwtRepo) =>
+            app.MapGet("/api/obtenerFAQs", async (string tokenAcceso, string? tokenRefrescado, 
+                IFAQRepository preguntasYrespuestasRepo, IJwtRepository jwtRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -395,10 +416,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -431,8 +456,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: GET) del API que sirve para traer un usuario(a) por medio de un correo:
-            app.MapGet("/api/usuario/{correo:required}", async (string correo, string tokenAcceso,
-                IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo) =>
+            app.MapGet("/api/obtenerUsuario/{correo:required}", async (string correo, string tokenAcceso,
+                string? tokenRefrescado, IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -440,10 +465,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -485,14 +514,14 @@ namespace MuniTurrialbaAPI
 
                     return Results.Ok(usuario);
                 }
-                
+
                 return Results.Unauthorized();
             }).RequireAuthorization();
 
 
             //Ruta (tipo: GET) del API que sirve para obtener el código QR del usuario(a):
-            app.MapGet("/api/obtenerQR", (string nombre, string apellidos, string correo, 
-                string tokenAcceso, IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo) =>
+            app.MapGet("/api/obtenerQR", async (string nombre, string apellidos, string correo, string tokenAcceso,
+                string? tokenRefrescado, IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -500,10 +529,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -568,8 +601,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: GET) del API que sirve para traer todos los registros de archivos:
-            app.MapGet("/api/archivos", async (IRegistroArchivoRepository archivoRepo,
-                string tokenAcceso, IJwtRepository jwtRepo) =>
+            app.MapGet("/api/obtenerArchivos", async (string correoOriginario, string tokenAcceso, string? tokenRefrescado, 
+                IRegistroArchivoRepository archivoRepo, IJwtRepository jwtRepo, IEmpleadoRepository empleadoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -577,10 +610,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -593,13 +630,28 @@ namespace MuniTurrialbaAPI
                 int RolUsuario = int.Parse(respuestaValidarToken.FindFirst("rol")!.Value);
                 if (RolUsuario == 1 || RolUsuario == 2 || RolUsuario == 3)
                 {
+                    /* Aqui lo que se hace es validar el correo electrónico que se está -
+                     * suministrando. Si resulta que da algún tipo de error, entonces -
+                     * se mandaria su respectivo mensaje de error. */
+                    if (string.IsNullOrWhiteSpace(correoOriginario) || string.IsNullOrEmpty(correoOriginario))
+                    {
+                        return Results.BadRequest("El correo electrónico es necesario.");
+                    }
+
+                    bool respuestaValidacion = ValidarCorreo(correoOriginario);
+                    if (respuestaValidacion == false)
+                    {
+                        return Results.BadRequest("El correo electrónico proporcionado no es valido.");
+                    }
+
+
                     /* Aqui lo que se hace es traer todos los registros de archivos que -
                      * realizaron los empleados(as).
                      * 
                      * Ahora, si en la variable: "archivos" es nulo, entonces quiere decir -
                      * que no hay nada en la BD. Por lo tanto, se mandaria un mensaje de -
                      * error respectivamente. */
-                    var archivos = await archivoRepo.ObtenerRegistrosArchivos();
+                    var archivos = await archivoRepo.ObtenerRegistrosArchivos(correoOriginario);
                     if (archivos is null)
                     {
                         return Results.BadRequest("No se pudieron obtener los registros de archivos.");
@@ -613,9 +665,9 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: GET) del API que sirve para traer todos los registros de archivos que fueron compartidos:
-            app.MapGet("/api/obtenerArchivosCompartidos", async (string correoUsuario, string tokenAcceso, 
-                IRegistroArchivoRepository archivoRepo, IJwtRepository jwtRepo, IEmpleadoRepository empleadoRepo,
-                IUsuarioRepository usuarioRepo) =>
+            app.MapGet("/api/obtenerArchivosCompartidos", async (string correoUsuario, string tokenAcceso,
+                string? tokenRefrescado, IRegistroArchivoRepository archivoRepo, IJwtRepository jwtRepo,
+                IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -623,10 +675,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -685,7 +741,7 @@ namespace MuniTurrialbaAPI
                      * Ahora, si en la variable: "archivos" es nulo, entonces quiere decir -
                      * que no hay nada en la BD. Por lo tanto, se mandaria un mensaje de -
                      * error respectivamente. */
-                    var archivos = await archivoRepo.ObtenerRegistrosArchivosCompartidos(idEmpleado);
+                    var archivos = await archivoRepo.ObtenerRegistrosArchivosCompartidos(idEmpleado, correoUsuario);
                     if (archivos == null)
                     {
                         return Results.BadRequest("No se pudieron obtener los registros de archivos que fueron compartidos.");
@@ -702,9 +758,9 @@ namespace MuniTurrialbaAPI
             //                   |=============| POST |=============|
 
             //Ruta (tipo: POST) del API que sirve para que el usuario(a) pueda iniciar sesión:
-            app.MapPost("/api/iniciarsesion", async (ExtensionUsuarioCreateDto usuarioDto, IUsuarioRepository 
-                usuarioRepo, IInicioSesionRepository sesionRepo, IJwtRepository jwtRepo, IPermisoRepository 
-                permisoRepo, IEmpleadoRepository empleadoRepo) => 
+            app.MapPost("/api/iniciarSesion", async (ExtensionUsuarioCreateDto usuarioDto, bool respuestaOpcion,
+                IUsuarioRepository usuarioRepo, IInicioSesionRepository sesionRepo, IJwtRepository jwtRepo,
+                IPermisoRepository permisoRepo, IEmpleadoRepository empleadoRepo) =>
             {
                 /* Aqui lo que se hace es validar los datos del usuario(a) que se está -
                  * suministrando. Si resulta que da algún tipo de error, entonces se -
@@ -763,29 +819,6 @@ namespace MuniTurrialbaAPI
                     return Results.BadRequest("Ocurrio un error durante el inicio de sesión.");
                 }
 
-                /* Poner lo del token.
-                if (usuarioDto.Respuesta_Opcion == true)
-                {
-                    /* Aqui la idea es que si el usuario marco la opción: "MantenerSesión" -
-                     * entonces que el sistema le devuelva el token de acceso y el token para -
-                     * refrescar la sesión.
-
-                    //Aqui es donde se va a poner todo dentro del token.
-                    var claims_TokenGenerarB = new List<Claim>
-                    {
-                        new Claim("correo", respuestaValidacion_Usuario.Result!.Correo_Electronico),
-                        new Claim("contraseña", respuestaValidacion_Usuario.Result!.Contraseña),
-                        new Claim("rol", respuestaValidacion_Usuario.Result!.Id_Rol.ToString())
-                    };
-
-                    var respuestaTokenB = jwtRepo.crearTokenJWT(claims_TokenGenerarB);
-                    var valorToken_Refrescado = jwtRepo.refrescarTokenJWT();
-                    
-                    return Results.Ok( new { 
-                        TokenAcceso = respuestaTokenB,
-                        TokenRefrescado = valorToken_Refrescado
-                    });
-                }*/
 
                 /* Aqui es donde se va a poner todo dentro del token, osea en el payload -
                  * respectivamente. 
@@ -798,7 +831,7 @@ namespace MuniTurrialbaAPI
                     new Claim("nombre", respuestaVerificacion_Usuario.Result!.Nombre),
                     new Claim("primer_Apellido", respuestaVerificacion_Usuario.Result!.Apellido_1),
                     new Claim("segundo_Apellido", respuestaVerificacion_Usuario.Result!.Apellido_2),
-                    
+
                     new Claim("correo", respuestaVerificacion_Usuario.Result!.Correo_Electronico),
                     new Claim("contraseña", respuestaVerificacion_Usuario.Result!.Contraseña),
                     new Claim("rol", respuestaVerificacion_Usuario.Result!.Id_Rol.ToString()),
@@ -813,17 +846,44 @@ namespace MuniTurrialbaAPI
                 };
 
 
+                /* Y una vez colocado todo lo necesario en los claims, entonces se pasarian -
+                 * al método: crearTokenJWT(), para que ahora así se pueda crear el token JWT -
+                 * del usuario(a), y luego se pueda mandar en el result respectivamente. */
+                var respuestaToken = jwtRepo.crearTokenJWT(claims_TokenGenerar, respuestaOpcion);
+                if (respuestaToken == null)
+                {
+                    return Results.BadRequest("Ocurrio un error durante el inicio de sesión.");
+                }
+
+
                 /* Aqui lo que se hace es crear una instancia para registrar el inicio de -
-                 * sesión que realizo el usuario(a).
+                 * sesión que realizo el usuario(a), además de validar también si el usuario(a) -
+                 * quiere mantener la sesión. 
+                 * 
+                 * Si resulta que ese usuario(a) desea mantener la sesión, entonces se registraria -
+                 * tanto el token de acceso como el token refrescado, de modo que se tenga el -
+                 * registro para las futuras validaciones, pero si es el caso contrario, entonces -
+                 * simplemente seguiria con la creación habitual.
                  *
                  * Ahora, si resulta que da un nulo o un falso, entonces quiere decir -
                  * que ocurrio un error o que el usuario(a) no existe como tal. Por lo -
                  * que se mandaria un mensaje de error como respuesta. */
                 InicioSesionCreateDto inicioSesionCreateDto = new InicioSesionCreateDto();
+                if (respuestaOpcion == true)
+                {
+                    inicioSesionCreateDto.Fecha_Inicio_Sesion = DateTime.Now;
+                    inicioSesionCreateDto.Hora = TimeOnly.FromDateTime(DateTime.Now);
+                    inicioSesionCreateDto.Ultima_Conexion = DateTime.Now;
+                    inicioSesionCreateDto.Token_Acceso = respuestaToken.TokenAcceso!;
+                    inicioSesionCreateDto.Token_Refrescado = respuestaToken.TokenRefrescado!;
+                }
 
-                inicioSesionCreateDto.Fecha_Inicio_Sesion = DateTime.Now;
-                inicioSesionCreateDto.Hora = TimeOnly.FromDateTime(DateTime.Now);
-                inicioSesionCreateDto.Ultima_Conexion = DateTime.Now;
+                if (respuestaOpcion == false)
+                {
+                    inicioSesionCreateDto.Fecha_Inicio_Sesion = DateTime.Now;
+                    inicioSesionCreateDto.Hora = TimeOnly.FromDateTime(DateTime.Now);
+                    inicioSesionCreateDto.Ultima_Conexion = DateTime.Now;
+                }
 
                 var respuestaInicioSesion = await sesionRepo.CrearRegistroInicioSesion(inicioSesionCreateDto, respuestaVerificacion_Usuario.Result!.Id);
                 if (respuestaInicioSesion == null)
@@ -836,18 +896,7 @@ namespace MuniTurrialbaAPI
                     return Results.BadRequest("No existe ese usuario(a) en el sistema.");
                 }
 
-
-                /* Y una vez colocado todo lo necesario en los claims, entonces se pasarian -
-                 * al método: crearTokenJWT(), para que ahora así se pueda crear el token JWT -
-                 * del usuario(a), y luego se pueda mandar en el result respectivamente. */
-                var respuestaToken = jwtRepo.crearTokenJWT(claims_TokenGenerar);
-                if (respuestaToken == null)
-                {
-                    return Results.BadRequest("Ocurrio un error durante el inicio de sesión.");
-                }
-
-                return Results.Created($"/api/iniciarsesion/{respuestaToken}", 
-                    new { TokenAcceso = respuestaToken });
+                return Results.Ok(respuestaToken);
             });
 
 
@@ -862,31 +911,31 @@ namespace MuniTurrialbaAPI
                 {
                     return Results.BadRequest("El nombre es necesario.");
                 }
-                
-                
+
+
                 if (string.IsNullOrWhiteSpace(usuarioDto.Apellido_1) || string.IsNullOrEmpty(usuarioDto.Apellido_1))
                 {
                     return Results.BadRequest("El primer apellido es necesario.");
                 }
-                
+
 
                 if (string.IsNullOrWhiteSpace(usuarioDto.Apellido_2) || string.IsNullOrEmpty(usuarioDto.Apellido_2))
                 {
                     return Results.BadRequest("El segundo apellido es necesario.");
                 }
-                
-                
+
+
                 if (string.IsNullOrWhiteSpace(usuarioDto.Edad.ToString()) || string.IsNullOrEmpty(usuarioDto.Edad.ToString()))
                 {
                     return Results.BadRequest("La edad es necesaria.");
                 }
-                
+
                 if (usuarioDto.Edad == 0 || usuarioDto.Edad > 99)
                 {
                     return Results.BadRequest("La edad no puede ser un cero o pasar de los dos digitos respectivamente.");
                 }
-                
-                
+
+
                 if (string.IsNullOrWhiteSpace(usuarioDto.Cedula) || string.IsNullOrEmpty(usuarioDto.Cedula))
                 {
                     return Results.BadRequest("La cédula es necesaria.");
@@ -941,15 +990,15 @@ namespace MuniTurrialbaAPI
                 {
                     return Results.BadRequest("Ya existe un usuario(a) con ese correo electrónico o cédula en el sistema.");
                 }
-                
-                return Results.Created($"/api/registrarUsuarios/{nuevoUsuario}", 
+
+                return Results.Created($"/api/registrarUsuarios/{nuevoUsuario}",
                     new { Respuesta = nuevoUsuario });
             });
 
 
             //Ruta (tipo: POST) del API que sirve para crear un usuario(a):
-            app.MapPost("/api/crearUsuarios", async (UsuarioCreateDto usuarioDto,
-                IUsuarioRepository usuarioRepo, string tokenAcceso, IJwtRepository jwtRepo,
+            app.MapPost("/api/crearUsuarios", async (UsuarioCreateDto usuarioDto, string tokenAcceso, 
+                string? tokenRefrescado, IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo, 
                 IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -958,10 +1007,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -1069,7 +1122,7 @@ namespace MuniTurrialbaAPI
                     string correo = respuestaValidarToken.FindFirst("correo")!.Value;
                     string accion = "Crear Usuarios";
                     string descripcion = "El usuario(a): " + nombre + " realizo una solicitud al API para crear un nuevo usuario(a) " +
-                    "al sistema. " + "El cual es el siguiente: " + usuarioDto.Nombre + " " + usuarioDto.Apellido_1 + " " + usuarioDto.Apellido_2 + 
+                    "al sistema. " + "El cual es el siguiente: " + usuarioDto.Nombre + " " + usuarioDto.Apellido_1 + " " + usuarioDto.Apellido_2 +
                     ", con cédula: " + usuarioDto.Cedula + " y correo electrónico: " + usuarioDto.Correo_Electronico + ".";
 
                     historicoRepo.CrearHistorico(nombre, correo, accion, descripcion);
@@ -1083,9 +1136,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: POST) del API que sirve para crear un empleado(a):
-            app.MapPost("/api/crearEmpleados", async (EmpleadoCreateDto empleadoDto,
-                string correoEmpleado, string tokenAcceso, IEmpleadoRepository empleadoRepo, 
-                IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo, 
+            app.MapPost("/api/crearEmpleados", async (EmpleadoCreateDto empleadoDto, string correoEmpleado, string tokenAcceso,
+                string? tokenRefrescado, IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo,
                 IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -1094,10 +1146,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -1176,8 +1232,8 @@ namespace MuniTurrialbaAPI
                     string correo = respuestaValidarToken.FindFirst("correo")!.Value;
                     string accion = "Crear Empleados";
                     string descripcion = "El usuario(a): " + nombre + " realizo una solicitud al API para crear un nuevo empleado(a) " +
-                    "al sistema. " + "El cual es el siguiente: " + Usuario!.Result!.Nombre + " " + Usuario!.Result!.Apellido_1 + " " + 
-                    Usuario!.Result!.Apellido_2 + ", con cédula: " + Usuario!.Result!.Cedula + " y correo electrónico: " + 
+                    "al sistema. " + "El cual es el siguiente: " + Usuario!.Result!.Nombre + " " + Usuario!.Result!.Apellido_1 + " " +
+                    Usuario!.Result!.Apellido_2 + ", con cédula: " + Usuario!.Result!.Cedula + " y correo electrónico: " +
                     Usuario!.Result!.Correo_Electronico + ".";
 
                     historicoRepo.CrearHistorico(nombre, correo, accion, descripcion);
@@ -1191,8 +1247,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: POST) del API que sirve para crear una pregunta y respuesta:
-            app.MapPost("/api/crearFAQ", async (FAQCreateDto faqDto, IFAQRepository preguntasYrespuestasRepo,
-                string tokenAcceso, IJwtRepository jwtRepo, IUsuarioRepository usuarioRepo, 
+            app.MapPost("/api/crearFAQ", async (FAQCreateDto faqDto, string tokenAcceso, string? tokenRefrescado, 
+                IFAQRepository preguntasYrespuestasRepo, IJwtRepository jwtRepo, IUsuarioRepository usuarioRepo,
                 IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -1201,10 +1257,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -1279,21 +1339,21 @@ namespace MuniTurrialbaAPI
                     string correo = respuestaValidarToken.FindFirst("correo")!.Value;
                     string accion = "Crear FAQ";
                     string descripcion = "El usuario(a): " + nombre + " realizo una solicitud al API para crear una nueva " +
-                    "pregunta y respuesta, el cual es el siguiente: " + faqDto.Pregunta + ", con la respuesta: " + 
+                    "pregunta y respuesta, el cual es el siguiente: " + faqDto.Pregunta + ", con la respuesta: " +
                     faqDto.Respuesta + ".";
 
                     historicoRepo.CrearHistorico(nombre, correo, accion, descripcion);
 
-                    return Results.Created($"/api/crearFAQ/{nuevoFAQ}", 
+                    return Results.Created($"/api/crearFAQ/{nuevoFAQ}",
                         new { Respuesta = nuevoFAQ });
                 }
-                
+
                 return Results.Unauthorized();
             }).RequireAuthorization();
 
 
             //Ruta (tipo: POST) del API que sirve para enviar un correo de recuperación a los usuarios(as):
-            app.MapPost("/api/enviarcorreo/{correo:required}", async (string correo, 
+            app.MapPost("/api/enviarCorreo/{correo:required}", async (string correo,
                 IUsuarioRepository usuarioRepo) =>
             {
                 /* Aqui lo que se hace es validar el correo electrónico que se está -
@@ -1332,7 +1392,7 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: POST) del API que sirve para validar el código proporcionado:
-            app.MapPost("/api/validarcodigo/{codigo:required}", (string codigo,
+            app.MapPost("/api/validarCodigo/{codigo:required}", (string codigo,
                 IUsuarioRepository usuarioRepo) =>
             {
                 /* Aqui lo que se hace es validar el código de recuperación que se está -
@@ -1365,9 +1425,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: POST) del API que sirve para crear los permisos de tiempo:
-            app.MapPost("/api/crearPermisosTiempo", async (PermisoTiempoCreateDto tiempoDto, 
-                string cedulaUsuario, string tokenAcceso, IJwtRepository jwtRepo, 
-                IPermisoTiempoRepository tiempoRepo, IEmpleadoRepository empleadoRepo, 
+            app.MapPost("/api/crearPermisosTiempo", async (PermisoTiempoCreateDto tiempoDto, string cedulaUsuario, string tokenAcceso,
+                string? tokenRefrescado, IJwtRepository jwtRepo, IPermisoTiempoRepository tiempoRepo, IEmpleadoRepository empleadoRepo,
                 IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -1376,10 +1435,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -1448,9 +1511,9 @@ namespace MuniTurrialbaAPI
                     Task<EmpleadoEntitie?> Empleado = empleadoRepo.ObtenerEmpleado_PorIdUsuario(idUsuario)!;
                     if (Empleado.Result == null)
                     {
-                       return Results.BadRequest("No existe ese empleado(a) en el sistema.");
+                        return Results.BadRequest("No existe ese empleado(a) en el sistema.");
                     }
-                    
+
                     int idEmpleado = Empleado!.Result!.Id;
 
 
@@ -1483,7 +1546,7 @@ namespace MuniTurrialbaAPI
 
                     historicoRepo.CrearHistorico(nombre, correo, accion, descripcion);
 
-                    return Results.Created($"/api/crearPermisosTiempo/{nuevoPermisoTiempo}", 
+                    return Results.Created($"/api/crearPermisosTiempo/{nuevoPermisoTiempo}",
                         new { Respuesta = nuevoPermisoTiempo });
                 }
 
@@ -1492,10 +1555,9 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: POST) del API que sirve para crear los salarios:
-            app.MapPost("/api/crearSalarios", async (SalarioCreateDto salarioDto, string cedulaUsuario,
-                string tokenAcceso, IJwtRepository jwtRepo, ISalarioRepository salarioRepo, 
-                IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo,
-                IHistoricoRepository historicoRepo) =>
+            app.MapPost("/api/crearSalarios", async (SalarioCreateDto salarioDto, string cedulaUsuario, string tokenAcceso,
+                string? tokenRefrescado, IJwtRepository jwtRepo, ISalarioRepository salarioRepo, IEmpleadoRepository empleadoRepo,
+                IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -1503,10 +1565,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -1544,7 +1610,8 @@ namespace MuniTurrialbaAPI
                         return Results.BadRequest("El salario no puede ser nulo.");
                     }
 
-                    if (Regex.IsMatch(salarioDto.Salario.ToString(), "@\"^\\d+.\\d{2}$"))
+
+                    if (decimal.Round(salarioDto.Salario, 2) != salarioDto.Salario)
                     {
                         return Results.BadRequest("El salario no contiene los dos decimales que fueron establecidos.");
                     }
@@ -1608,7 +1675,7 @@ namespace MuniTurrialbaAPI
 
                     historicoRepo.CrearHistorico(nombre, correo, accion, descripcion);
 
-                    return Results.Created($"/api/crearSalarios/{nuevoSalario}", 
+                    return Results.Created($"/api/crearSalarios/{nuevoSalario}",
                         new { Respuesta = nuevoSalario });
                 }
 
@@ -1617,9 +1684,9 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: POST) del API que sirve para crear los registros de archivos:
-            app.MapPost("/api/crearArchivos", async (RegistroArchivoCreateDto archivoDto, string tokenAcceso, 
-                IJwtRepository jwtRepo, IRegistroArchivoRepository archivoRepo, IEmpleadoRepository empleadoRepo,
-                IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
+            app.MapPost("/api/crearArchivos", async (RegistroArchivoCreateDto archivoDto, string tokenAcceso,
+                string? tokenRefrescado, IJwtRepository jwtRepo, IRegistroArchivoRepository archivoRepo,
+                IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -1627,10 +1694,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -1669,19 +1740,19 @@ namespace MuniTurrialbaAPI
                         return Results.BadRequest("El nombre del usuario originario(a) no puede ser nulo.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(archivoDto.Apellido_1_Originario) || string.IsNullOrEmpty(archivoDto.Apellido_1_Originario))
                     {
                         return Results.BadRequest("El primer apellido del usuario originario(a) no puede ser nulo.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(archivoDto.Apellido_2_Originario) || string.IsNullOrEmpty(archivoDto.Apellido_2_Originario))
                     {
                         return Results.BadRequest("El segundo apellido del usuario originario(a) no puede ser nulo.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(archivoDto.Correo_Electronico_Originario) || string.IsNullOrEmpty(archivoDto.Correo_Electronico_Originario))
                     {
                         return Results.BadRequest("El correo electrónico del usuario originario(a) no puede ser nulo.");
@@ -1705,19 +1776,19 @@ namespace MuniTurrialbaAPI
                         return Results.BadRequest("El nombre del usuario destinatario(a) no puede ser nulo.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(archivoDto.Apellido_1_Destinatario) || string.IsNullOrEmpty(archivoDto.Apellido_1_Destinatario))
                     {
                         return Results.BadRequest("El primer apellido del usuario destinatario(a) no puede ser nulo.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(archivoDto.Apellido_2_Destinatario) || string.IsNullOrEmpty(archivoDto.Apellido_2_Destinatario))
                     {
                         return Results.BadRequest("El segundo apellido del usuario destinatario(a) no puede ser nulo.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(archivoDto.Correo_Electronico_Destinatario) || string.IsNullOrEmpty(archivoDto.Correo_Electronico_Destinatario))
                     {
                         return Results.BadRequest("El correo electrónico del usuario destinatario(a) no puede ser nulo.");
@@ -1735,7 +1806,7 @@ namespace MuniTurrialbaAPI
                         return Results.BadRequest("El departamento del usuario destinatario(a) no puede ser nulo.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(archivoDto.Estado_Archivo) || string.IsNullOrEmpty(archivoDto.Estado_Archivo))
                     {
                         return Results.BadRequest("El estado del archivo no puede ser nulo.");
@@ -1786,12 +1857,12 @@ namespace MuniTurrialbaAPI
                     string accion = "Crear Archivos";
                     string descripcion = "El usuario(a): " + nombre + " realizo una solicitud al API para crear un registro de un archivo que " +
                     "esta asociado a un empleado destinatario(a). " + "El cual es el siguiente: " + Usuario!.Result!.Nombre + " " + Usuario!.Result!.Apellido_1 +
-                    " " + Usuario!.Result!.Apellido_2 + ", con cédula: " + Usuario!.Result!.Cedula + " y correo electrónico: " + Usuario!.Result!.Correo_Electronico 
+                    " " + Usuario!.Result!.Apellido_2 + ", con cédula: " + Usuario!.Result!.Cedula + " y correo electrónico: " + Usuario!.Result!.Correo_Electronico
                     + ".";
 
                     historicoRepo.CrearHistorico(nombre, correo, accion, descripcion);
 
-                    return Results.Created($"/api/crearArchivos/{nuevoArchivo}", 
+                    return Results.Created($"/api/crearArchivos/{nuevoArchivo}",
                         new { Respuesta = nuevoArchivo });
                 }
 
@@ -1803,7 +1874,7 @@ namespace MuniTurrialbaAPI
             //                    |=============| PUT |=============|
 
             //Ruta (tipo: PUT) del API que sirve para actualizar las contraseñas de los usuarios(as):
-            app.MapPut("/api/actualizarcontraseña", async (ExtensionUsuarioCreateDto usuarioDto,
+            app.MapPut("/api/actualizarContraseña", async (ExtensionUsuarioCreateDto usuarioDto,
                 IUsuarioRepository usuarioRepo) =>
             {
                 /* Aqui lo que se hace es validar los datos del usuario(a) que se esta -
@@ -1853,9 +1924,9 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: PUT) del API que sirve para actualizar los usuarios(as):
-            app.MapPut("/api/actualizarUsuario", async (UsuarioCreateDto usuarioDto, 
-                IUsuarioRepository usuarioRepo, string tokenAcceso, string cedula, 
-                IJwtRepository jwtRepo, IHistoricoRepository historicoRepo) =>
+            app.MapPut("/api/actualizarUsuario", async (UsuarioCreateDto usuarioDto, string cedula, string correoElectronico,
+                string tokenAcceso, string? tokenRefrescado, IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo, 
+                IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -1863,10 +1934,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -1890,6 +1965,18 @@ namespace MuniTurrialbaAPI
                     if (cedula.Trim().Length > 12)
                     {
                         return Results.BadRequest("La cédula no cumple con los requisitos establecidos.");
+                    }
+
+
+                    if (string.IsNullOrWhiteSpace(correoElectronico) || string.IsNullOrEmpty(correoElectronico))
+                    {
+                        return Results.BadRequest("El correo electrónico es necesario.");
+                    }
+
+                    bool respuesta_Validacion = ValidarCorreo(correoElectronico);
+                    if (respuesta_Validacion == false)
+                    {
+                        return Results.BadRequest("El correo electrónico proporcionado no es valido.");
                     }
 
 
@@ -1921,7 +2008,7 @@ namespace MuniTurrialbaAPI
                         return Results.BadRequest("La edad no puede ser un cero o pasar de los dos digitos respectivamente.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(usuarioDto.Cedula) || string.IsNullOrEmpty(usuarioDto.Cedula))
                     {
                         return Results.BadRequest("La cédula es necesaria.");
@@ -1962,6 +2049,43 @@ namespace MuniTurrialbaAPI
                     }
 
 
+                    /* Aqui lo que se esta haciendo es validar la cédula y el correo electrónico de ese usuario(a). De forma que -
+                     * se pueda evitar, una situación en donde ese usuario(a) este colocando por accidente, una cédula o un correo -
+                     * electrónico que ya este asociado hacia otro usuario(a). Por lo que se asegura que dicha cédula y correo -
+                     * eléctronico que estan llegando sean realmente de ese usuario(a).
+                     *
+                     * Eso si, aqui también se valida si la cédula o el correo electrónico dio un nulo, ya que eso puede -
+                     * significar que el usuario(a) cuando se estaba registrando, por accidente haya colocado mal esos datos, -
+                     * y luego después quiera actualizarlos para ahora así tener bien su cédula y su correo eléctronico. */
+                    Task<UsuarioEntitie?> usuarioActual_Cedula = usuarioRepo.ObtenerUsuario_PorCedula(cedula)!;
+                    Task<UsuarioEntitie?> usuarioActual_Correo = usuarioRepo.ObtenerUsuario_PorCorreo(correoElectronico)!;
+                    if (usuarioActual_Cedula.Result == null || usuarioActual_Correo.Result == null)
+                    {
+                        return Results.BadRequest("Ocurrio un error durante la actualización del usuario(a).");
+                    }
+
+                    int idUsuarioActual_Cedula = usuarioActual_Cedula!.Result!.Id;
+                    int idUsuarioActual_Correo = usuarioActual_Correo!.Result!.Id;
+
+
+                    Task<UsuarioEntitie?> usuarioDTO_Cedula = usuarioRepo.ObtenerUsuario_PorCedula(usuarioDto.Cedula)!;
+                    Task<UsuarioEntitie?> usuarioDTO_Correo = usuarioRepo.ObtenerUsuario_PorCorreo(usuarioDto.Correo_Electronico)!;
+                    
+                    int? idUsuarioDTO_Cedula = usuarioDTO_Cedula.Result?.Id;
+                    int? idUsuarioDTO_Correo = usuarioDTO_Correo.Result?.Id;
+
+
+                    if (usuarioDTO_Cedula.Result != null && idUsuarioActual_Cedula != idUsuarioDTO_Cedula)
+                    {
+                        return Results.BadRequest("Ya existe un usuario(a) con esa cédula en el sistema.");
+                    }
+
+                    if (usuarioDTO_Correo.Result != null && idUsuarioActual_Correo != idUsuarioDTO_Correo)
+                    {
+                        return Results.BadRequest("Ya existe un usuario(a) con ese correo electrónico en el sistema.");
+                    }
+
+
                     /* Aqui lo que se hace es actualizar un usuario(a). Ahora, si en -
                      * la variable: "resultadoUsuario" resulta ser nulo o falso, entonces -
                      * quiere decir que ocurrio un error o que no existe ese usuario(a). -
@@ -1998,9 +2122,9 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: PUT) del API que sirve para actualizar los permisos de autorización:
-            app.MapPut("/api/actualizarPermisos", async (PermisoCreateDto permisoDto, string correoUsuario,
-                string tokenAcceso, IJwtRepository jwtRepo, IPermisoRepository permisoRepo, 
-                IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
+            app.MapPut("/api/actualizarPermisos", async (PermisoCreateDto permisoDto, string correoUsuario, string tokenAcceso, 
+                string? tokenRefrescado, IJwtRepository jwtRepo, IPermisoRepository permisoRepo, IUsuarioRepository usuarioRepo, 
+                IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -2008,10 +2132,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -2044,19 +2172,19 @@ namespace MuniTurrialbaAPI
                         return Results.BadRequest("El permiso que esta relacionado a leer no puede ser nulo.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(permisoDto.Crear.ToString()) || string.IsNullOrEmpty(permisoDto.Crear.ToString()))
                     {
                         return Results.BadRequest("El permiso que esta relacionado a crear no puede ser nulo.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(permisoDto.Actualizar.ToString()) || string.IsNullOrEmpty(permisoDto.Actualizar.ToString()))
                     {
                         return Results.BadRequest("El permiso que esta relacionado a actualizar no puede ser nulo.");
                     }
 
-                    
+
                     if (string.IsNullOrWhiteSpace(permisoDto.Eliminar.ToString()) || string.IsNullOrEmpty(permisoDto.Eliminar.ToString()))
                     {
                         return Results.BadRequest("El permiso que esta relacionado a eliminar no puede ser nulo.");
@@ -2115,7 +2243,7 @@ namespace MuniTurrialbaAPI
                     string accion = "Actualizar Permisos";
                     string descripcion = "El usuario(a): " + nombre + " realizo una solicitud al API para actualizar los permisos que estan " +
                     "asociados a un empleado(a). " + "El cual es el siguiente: " + Usuario!.Result!.Nombre + " " + Usuario!.Result!.Apellido_1 + " " +
-                    Usuario!.Result!.Apellido_2 + ", con cédula: " + Usuario!.Result!.Cedula + " y correo electrónico: " + 
+                    Usuario!.Result!.Apellido_2 + ", con cédula: " + Usuario!.Result!.Cedula + " y correo electrónico: " +
                     Usuario!.Result!.Correo_Electronico + ".";
 
                     historicoRepo.CrearHistorico(nombre, correo, accion, descripcion);
@@ -2128,8 +2256,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: PUT) del API que sirve para actualizar los permisos de tiempo:
-            app.MapPut("/api/actualizarPermisosTiempo", async (PermisoTiempoCreateDto tiempoDto, string cedulaUsuario,
-                string tokenAcceso, IJwtRepository jwtRepo, IPermisoTiempoRepository tiempoRepo, IEmpleadoRepository empleadoRepo,
+            app.MapPut("/api/actualizarPermisosTiempo", async (PermisoTiempoCreateDto tiempoDto, string cedulaUsuario, string tokenAcceso, 
+                string? tokenRefrescado, IJwtRepository jwtRepo, IPermisoTiempoRepository tiempoRepo, IEmpleadoRepository empleadoRepo, 
                 IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -2138,10 +2266,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -2252,10 +2384,9 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: PUT) del API que sirve para actualizar los salarios:
-            app.MapPut("/api/actualizarSalarios", async (SalarioCreateDto salarioDto, string cedulaUsuario,
-                string tokenAcceso, IJwtRepository jwtRepo, ISalarioRepository salarioRepo, 
-                IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo,
-                IHistoricoRepository historicoRepo) =>
+            app.MapPut("/api/actualizarSalarios", async(SalarioCreateDto salarioDto, string cedulaUsuario, string tokenAcceso,
+                string? tokenRefrescado, IJwtRepository jwtRepo, ISalarioRepository salarioRepo, IEmpleadoRepository empleadoRepo, 
+                IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -2263,10 +2394,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -2304,7 +2439,8 @@ namespace MuniTurrialbaAPI
                         return Results.BadRequest("El salario no puede ser nulo.");
                     }
 
-                    if (Regex.IsMatch(salarioDto.Salario.ToString(), "@\"^\\d+\\.\\d{2}$\""))
+
+                    if (decimal.Round(salarioDto.Salario, 2) != salarioDto.Salario)
                     {
                         return Results.BadRequest("El salario no contiene los dos decimales que fueron establecidos.");
                     }
@@ -2376,8 +2512,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: PUT) del API que sirve para actualizar la foto de perfi:
-            app.MapPut("/api/cambiarFoto", async (string tokenAcceso, HttpRequest peticion,
-                IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo) =>
+            app.MapPut("/api/cambiarFoto", async (HttpRequest peticion, string tokenAcceso, 
+                string? tokenRefrescado, IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -2385,10 +2521,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -2460,8 +2600,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: PUT) del API que sirve para actualizar las preguntas y respuestas:
-            app.MapPut("/api/actualizarFAQ", async (FAQCreateDto faqDto, string preguntaActual, 
-                IFAQRepository preguntasYrespuestasRepo, string tokenAcceso, IJwtRepository jwtRepo,
+            app.MapPut("/api/actualizarFAQ", async (FAQCreateDto faqDto, string preguntaActual, string tokenAcceso, 
+                string? tokenRefrescado, IFAQRepository preguntasYrespuestasRepo, IJwtRepository jwtRepo, 
                 IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -2470,10 +2610,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -2566,9 +2710,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: PUT) del API que sirve para actualizar a los empleados(as):
-            app.MapPut("/api/actualizarEmpleado", async (EmpleadoCreateDto empleadoDto,
-                IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo,
-                string correoEmpleado, string tokenAcceso, IJwtRepository jwtRepo,
+            app.MapPut("/api/actualizarEmpleado", async (EmpleadoCreateDto empleadoDto, string correoEmpleado, string tokenAcceso, 
+                string? tokenRefrescado, IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo, 
                 IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -2577,10 +2720,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -2672,9 +2819,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: PUT) del API que sirve para actualizar los registros de archivos:
-            app.MapPut("/api/actualizarArchivo", async (RegistroArchivoCreateDto archivoDto, 
-                string correoEmpleado, string tokenAcceso, IEmpleadoRepository empleadoRepo, 
-                IJwtRepository jwtRepo, IRegistroArchivoRepository archivoRepo, 
+            app.MapPut("/api/actualizarArchivo", async (RegistroArchivoCreateDto archivoDto, string correoEmpleado, string tokenAcceso, 
+                string? tokenRefrescado, IEmpleadoRepository empleadoRepo, IJwtRepository jwtRepo, IRegistroArchivoRepository archivoRepo, 
                 IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -2683,10 +2829,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -2878,9 +3028,9 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: PUT) del API que sirve para actualizar el estado de un registro de archivo:
-            app.MapPut("/api/actualizarEstadoArchivo", async (string estadoArchivo, string fechaSubida, string correoEmpleado, 
-                string tokenAcceso, IEmpleadoRepository empleadoRepo, IJwtRepository jwtRepo, IRegistroArchivoRepository archivoRepo, 
-                IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
+            app.MapPut("/api/actualizarEstadoArchivo", async (string estadoArchivo, string fechaSubida, string correoEmpleado,
+                string tokenAcceso, string? tokenRefrescado, IEmpleadoRepository empleadoRepo, IJwtRepository jwtRepo, 
+                IRegistroArchivoRepository archivoRepo, IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -2888,10 +3038,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -2992,9 +3146,9 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: PUT) del API que sirve para compartir los registros de archivos:
-            app.MapPut("/api/compartirArchivo", async (RegistroArchivoCreateDto archivoDto, string tokenAcceso,
-                IJwtRepository jwtRepo, IRegistroArchivoRepository archivoRepo, IUsuarioRepository usuarioRepo,
-                IEmpleadoRepository empleadoRepo, IHistoricoRepository historicoRepo) =>
+            app.MapPut("/api/compartirArchivo", async (RegistroArchivoCreateDto archivoDto, string tokenAcceso, 
+                string? tokenRefrescado, IJwtRepository jwtRepo, IRegistroArchivoRepository archivoRepo, 
+                IUsuarioRepository usuarioRepo, IEmpleadoRepository empleadoRepo, IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
                  * pasando por parametro. 
@@ -3002,10 +3156,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -3123,12 +3281,74 @@ namespace MuniTurrialbaAPI
             }).RequireAuthorization();
 
 
+            //Ruta (tipo: PUT) del API que sirve para actualizar los tokens de los usuarios(as):
+            app.MapPut("/api/actualizarToken", async (string tokenAcceso, string tokenRefrescado, 
+                IJwtRepository jwtRepo) =>
+            {
+                /* Aqui lo que se hace es validar el token de acceso que se esta -
+                 * pasando por parametro. 
+                 *
+                 * Ahora, si la respuesta da un nulo, entonces quiere decir que -
+                 * ese token esta incorrecto o que ya paso su tiempo de vida, -
+                 * por lo que se menciona que no esta autorizado(a). */
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
+                if (respuestaValidarToken == null)
+                {
+                    return Results.BadRequest("No estás autorizado(a)");
+                }
+
+
+                /* Aqui lo que se hace es obtener el claim que tiene como nombre: "rol" -
+                 * y luego transformarlo en un formato entero.
+                 * 
+                 * Esto se hace porque se necesita validar si en el token de ese usuario(a), -
+                 * el rol es de un moderador, un administrador o un empleado(a), y si no lo -
+                 * tiene, entonces no lo dejara pasar respectivamente. */
+                int RolUsuario = int.Parse(respuestaValidarToken.FindFirst("rol")!.Value);
+                if (RolUsuario == 1 || RolUsuario == 2 || RolUsuario == 3)
+                {
+                    /* Aqui lo que se hace es traer toda la información sobre el inicio de sesión -
+                     * del usuario(a) a partir de su token.
+                     * 
+                     * Ahora si resulta que da un nulo entonces quiere decir que no existe ese -
+                     * token. Por lo que se mandaria un mensaje de error como respuesta. */
+                    Task<ExtensionInicioSesionEntitie?> sesionUsuario = jwtRepo.ObtenerUltimaConexion_PorTokenUsuario(tokenUsuario)!;
+                    if (sesionUsuario.Result == null)
+                    {
+                        return Results.BadRequest("No existe ese token en el sistema.");
+                    }
+
+                    /* Aqui lo que se hace es obtener la ultima conexión que hizo el usuario(a) -
+                     * para realizar la actualización respectivamente. */
+                    DateTime ultimaConexion = sesionUsuario!.Result!.Ultima_Conexion;
+
+                    /* Aqui lo que se hace es actualizar el token de un usuario(a). -
+                     * Ahora, si en la variable: "respuestaActualizacion" resulta ser -
+                     * nulo, entonces quiere decir que ocurrio un error. Por lo tanto, - 
+                     * se mandaria un mensaje de error respectivamente. */
+                    var respuestaActualizacion = await jwtRepo.ActualizarTokenJWT(tokenUsuario, ultimaConexion);
+                    if (respuestaActualizacion == null)
+                    {
+                        return Results.BadRequest("Ocurrio un error durante la actualización del token.");
+                    }
+
+                    return Results.Ok(respuestaActualizacion);
+                }
+
+                return Results.Unauthorized();
+            }).RequireAuthorization();
+
+
 
             //                     |=============| DELETE |=============|
 
             //Ruta (tipo: DELETE) del API que sirve para eliminar una pregunta y respuesta:
-            app.MapDelete("/api/eliminarFAQ", async (string preguntaFAQ, IFAQRepository preguntasYrespuestasRepo,
-                string tokenAcceso, IJwtRepository jwtRepo, IUsuarioRepository usuarioRepo, 
+            app.MapDelete("/api/eliminarFAQ", async (string preguntaFAQ, string tokenAcceso, string? tokenRefrescado, 
+                IFAQRepository preguntasYrespuestasRepo, IJwtRepository jwtRepo, IUsuarioRepository usuarioRepo, 
                 IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -3137,10 +3357,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -3215,8 +3439,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: DELETE) del API que sirve para eliminar a un empleado(a):
-            app.MapDelete("/api/eliminarEmpleado", async (string correoEmpleado, string tokenAcceso,
-                IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo,
+            app.MapDelete("/api/eliminarEmpleado", async (string correoEmpleado, string tokenAcceso, string? tokenRefrescado,
+                IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo, IJwtRepository jwtRepo, 
                 IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -3225,10 +3449,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -3326,8 +3554,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: DELETE) del API que sirve para eliminar un permiso de tiempo:
-            app.MapDelete("/api/eliminarPermisosTiempo", async (string cedulaUsuario, string tokenAcceso, IJwtRepository jwtRepo, 
-                IPermisoTiempoRepository tiempoRepo, IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo, 
+            app.MapDelete("/api/eliminarPermisosTiempo", async (string cedulaUsuario, string tokenAcceso, string? tokenRefrescado, 
+                IJwtRepository jwtRepo, IPermisoTiempoRepository tiempoRepo, IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo, 
                 IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -3336,10 +3564,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -3426,8 +3658,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: DELETE) del API que sirve para eliminar un salario:
-            app.MapDelete("/api/eliminarSalarios", async (string cedulaUsuario, string tokenAcceso, IJwtRepository jwtRepo, 
-                ISalarioRepository salarioRepo, IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo,
+            app.MapDelete("/api/eliminarSalarios", async (string cedulaUsuario, string tokenAcceso, string? tokenRefrescado, 
+                IJwtRepository jwtRepo, ISalarioRepository salarioRepo, IEmpleadoRepository empleadoRepo, IUsuarioRepository usuarioRepo,
                 IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -3436,10 +3668,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -3526,8 +3762,8 @@ namespace MuniTurrialbaAPI
 
 
             //Ruta (tipo: DELETE) del API que sirve para eliminar un registro de archivo:
-            app.MapDelete("/api/eliminarArchivo", async (string correoEmpleado, string fechaSubida, string tokenAcceso, 
-                IJwtRepository jwtRepo, IRegistroArchivoRepository archivoRepo, IEmpleadoRepository empleadoRepo, 
+            app.MapDelete("/api/eliminarArchivo", async (string correoEmpleado, string fechaSubida, string tokenAcceso,
+                string? tokenRefrescado, IJwtRepository jwtRepo, IRegistroArchivoRepository archivoRepo, IEmpleadoRepository empleadoRepo,
                 IUsuarioRepository usuarioRepo, IHistoricoRepository historicoRepo) =>
             {
                 /* Aqui lo que se hace es validar el token de acceso que se esta -
@@ -3536,10 +3772,14 @@ namespace MuniTurrialbaAPI
                  * Ahora, si la respuesta da un nulo, entonces quiere decir que -
                  * ese token esta incorrecto o que ya paso su tiempo de vida, -
                  * por lo que se menciona que no esta autorizado(a). */
-                var respuestaValidarToken = jwtRepo.validarTokenJWT(tokenAcceso);
+                JwtRefreshCreateDto tokenUsuario = new JwtRefreshCreateDto();
+                tokenUsuario.TokenAcceso = tokenAcceso;
+                tokenUsuario.TokenRefrescado = tokenRefrescado;
+
+                var respuestaValidarToken = await jwtRepo.validarTokenJWT(tokenUsuario);
                 if (respuestaValidarToken == null)
                 {
-                    return Results.Unauthorized();
+                    return Results.BadRequest("No estás autorizado(a)");
                 }
 
 
@@ -3621,7 +3861,7 @@ namespace MuniTurrialbaAPI
                     string accion = "Eliminar Archivo";
                     string descripcion = "El usuario(a): " + nombre + " realizo una solicitud al API para eliminar un registro de un archivo que " +
                     "esta asociado a un empleado(a). " + "El cual es el siguiente: " + Usuario!.Result!.Nombre + " " + Usuario!.Result!.Apellido_1 + " " +
-                    Usuario!.Result!.Apellido_2 + ", con cédula: " + Usuario!.Result!.Cedula + " y correo electrónico: " + Usuario!.Result!.Correo_Electronico 
+                    Usuario!.Result!.Apellido_2 + ", con cédula: " + Usuario!.Result!.Cedula + " y correo electrónico: " + Usuario!.Result!.Correo_Electronico
                     + ".";
 
                     historicoRepo.CrearHistorico(nombre, correo, accion, descripcion);

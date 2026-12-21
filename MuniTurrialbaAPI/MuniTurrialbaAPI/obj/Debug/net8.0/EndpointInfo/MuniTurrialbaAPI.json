@@ -5,7 +5,7 @@
     "version": "v1"
   },
   "paths": {
-    "/api/iniciosSesion": {
+    "/api/obtenerIniciosSesion": {
       "get": {
         "tags": [
           "MuniTurrialbaAPI"
@@ -18,25 +18,10 @@
             "schema": {
               "type": "string"
             }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/empleados": {
-      "get": {
-        "tags": [
-          "MuniTurrialbaAPI"
-        ],
-        "parameters": [
+          },
           {
-            "name": "tokenAcceso",
+            "name": "tokenRefrescado",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "string"
             }
@@ -49,7 +34,36 @@
         }
       }
     },
-    "/api/permisos/{correo}": {
+    "/api/obtenerEmpleados": {
+      "get": {
+        "tags": [
+          "MuniTurrialbaAPI"
+        ],
+        "parameters": [
+          {
+            "name": "tokenAcceso",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/obtenerPermisos/{correo}": {
       "get": {
         "tags": [
           "MuniTurrialbaAPI"
@@ -70,25 +84,10 @@
             "schema": {
               "type": "string"
             }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/permisosTiempo": {
-      "get": {
-        "tags": [
-          "MuniTurrialbaAPI"
-        ],
-        "parameters": [
+          },
           {
-            "name": "tokenAcceso",
+            "name": "tokenRefrescado",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "string"
             }
@@ -101,7 +100,7 @@
         }
       }
     },
-    "/api/salarios": {
+    "/api/obtenerPermisosTiempo": {
       "get": {
         "tags": [
           "MuniTurrialbaAPI"
@@ -111,6 +110,42 @@
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/obtenerSalarios": {
+      "get": {
+        "tags": [
+          "MuniTurrialbaAPI"
+        ],
+        "parameters": [
+          {
+            "name": "tokenAcceso",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -136,6 +171,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -145,7 +187,7 @@
         }
       }
     },
-    "/api/usuario/{correo}": {
+    "/api/obtenerUsuario/{correo}": {
       "get": {
         "tags": [
           "MuniTurrialbaAPI"
@@ -163,6 +205,13 @@
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -212,6 +261,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -221,16 +277,31 @@
         }
       }
     },
-    "/api/archivos": {
+    "/api/obtenerArchivos": {
       "get": {
         "tags": [
           "MuniTurrialbaAPI"
         ],
         "parameters": [
           {
+            "name": "correoOriginario",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -264,6 +335,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -273,10 +351,20 @@
         }
       }
     },
-    "/api/iniciarsesion": {
+    "/api/iniciarSesion": {
       "post": {
         "tags": [
           "MuniTurrialbaAPI"
+        ],
+        "parameters": [
+          {
+            "name": "respuestaOpcion",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
         ],
         "requestBody": {
           "content": {
@@ -330,6 +418,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -370,6 +465,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -402,6 +504,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -421,7 +530,7 @@
         }
       }
     },
-    "/api/enviarcorreo/{correo}": {
+    "/api/enviarCorreo/{correo}": {
       "post": {
         "tags": [
           "MuniTurrialbaAPI"
@@ -443,7 +552,7 @@
         }
       }
     },
-    "/api/validarcodigo/{codigo}": {
+    "/api/validarCodigo/{codigo}": {
       "post": {
         "tags": [
           "MuniTurrialbaAPI"
@@ -483,6 +592,13 @@
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -526,6 +642,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -558,6 +681,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -577,7 +707,7 @@
         }
       }
     },
-    "/api/actualizarcontraseña": {
+    "/api/actualizarContraseña": {
       "put": {
         "tags": [
           "MuniTurrialbaAPI"
@@ -606,6 +736,22 @@
         ],
         "parameters": [
           {
+            "name": "cedula",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "correoElectronico",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
@@ -614,9 +760,8 @@
             }
           },
           {
-            "name": "cedula",
+            "name": "tokenRefrescado",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "string"
             }
@@ -660,6 +805,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -697,6 +849,13 @@
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -740,6 +899,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -772,6 +938,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -799,6 +972,13 @@
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -842,6 +1022,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -879,6 +1066,13 @@
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -938,6 +1132,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -960,6 +1161,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -972,6 +1180,36 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/actualizarToken": {
+      "put": {
+        "tags": [
+          "MuniTurrialbaAPI"
+        ],
+        "parameters": [
+          {
+            "name": "tokenAcceso",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -997,6 +1235,13 @@
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -1030,6 +1275,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1060,6 +1312,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1087,6 +1346,13 @@
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -1125,6 +1391,13 @@
             "name": "tokenAcceso",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tokenRefrescado",
+            "in": "query",
             "schema": {
               "type": "string"
             }
